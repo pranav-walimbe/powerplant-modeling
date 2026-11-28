@@ -6,14 +6,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from config import MODEL_CLASS_NAMES
+from config import MODEL_CLASS_NAMES, RUNS_DIR, VIS_DIR
 
 plt.switch_backend("Agg")
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-OUTPUT_STEM = REPOSITORY_ROOT / "assets" / "paper" / "visuals" / "solar-hour-sample-composition"
-RUN_DIR = Path("/global/home/users/<USER>/model_runs/classification_only_zscore_20261007_202105")
+OUTPUT_STEM = Path(VIS_DIR) / "preprint" / "solar-hour-sample-composition"
+RUN_DIR = Path(RUNS_DIR) / "classification_only_zscore_20261007_202105"
 
 MODEL_NAMES = ("Baseline MLP", "ConvGRU")
 MODEL_FILES = ("seasonal_test_predictions.csv", "test_predictions.csv")

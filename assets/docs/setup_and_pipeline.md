@@ -11,7 +11,7 @@ with CUDA 11.8.
 ```bash
 git clone https://github.com/pranav-walimbe/powerplant-modeling.git
 cd powerplant-modeling
-make setup
+uv sync --locked --python 3.11 --no-python-downloads
 ```
 
 Add source credentials to the ignored repository-root `.env`:
@@ -36,7 +36,7 @@ locations before running commands.
 | `HRRR_DIR` | HRRR downloads |
 | `STRAT_BASE_DIR` | Train/validation/test record CSVs |
 | `DATASET_DIR` | Generated rasters, metadata, and persistent caches |
-| `VIS_DIR` | Preprocessing diagnostics |
+| `VIS_DIR` | Preprocessing diagnostics and generated publication figures |
 | `RUNS_DIR` | Training, search, and ablation outputs |
 
 ## 1. Collect source data
@@ -114,7 +114,8 @@ Set these in `src/config.py` before running:
 Optional diagnostic output paths can be supplied with `--diagnostic-output`,
 `--monthly-prevalence-output`, `--solar-hour-prevalence-output`,
 `--aoi-characteristics-plot`, `--aoi-characteristics-output`, and
-`--aoi-selection-output`; defaults are under `VIS_DIR`.
+`--aoi-selection-output`. Defaults are under `VIS_DIR`. The Slurm wrapper
+adds the job ID to each diagnostic filename.
 
 ## 4. Generate raster sequences
 
@@ -266,9 +267,32 @@ uv run python -m modeling.ablation \
   epochs, workers, and learning rate are not CLI options for this runner.
 - Results, including `ablation_summary.txt`, are written under `RUNS_DIR`.
 
+## 8. Generate publication figures
+
+From the repository root, run the relevant entry point in
+[`scripts/visuals/preprint/`](../../scripts/visuals/preprint/) or
+[`scripts/visuals/jgr/`](../../scripts/visuals/jgr/). The command below
+generates the preprint's overall performance plots.
+
+```bash
+uv run python scripts/visuals/preprint/plot_classification_performance.py
+```
+
+The plotting scripts save PDFs and PNGs to `VIS_DIR/preprint/` or
+`VIS_DIR/jgr/` by default. The same figure can have a different layout in
+each directory. For plots that use saved model outputs, configure `RUNS_DIR`
+and set the script's `RUN_DIR` if you are using a different run.
+
+The repository includes the [preprint PDF](../paper/preprint-paper.pdf),
+[preprint figures](../paper/visuals/preprint/), [JGR figures](../paper/visuals/jgr/),
+and the [README images](../readme/). Copy selected outputs there when updating
+these published files.
+
 ## Cluster launchers
 
-Optional wrappers are in [`scripts/slurm/`](../../scripts/slurm/). Before using
-them, replace `<USER>`, `<ACCOUNT>`, and `<EMAIL>`, update checkout/storage/log
+[`scripts/launch_dataset_generation.sh`](../../scripts/launch_dataset_generation.sh)
+submits the worker array and finalizer for sharded dataset generation. The
+Slurm wrappers are in [`scripts/slurm/`](../../scripts/slurm/). Before using
+the launchers, replace `<USER>`, `<ACCOUNT>`, and `<EMAIL>`, update checkout/storage/log
 paths, and check the requested cluster resources. Some wrappers also use SSH
 and `mailx` for result emails; adapt those settings for your environment.

@@ -3,11 +3,12 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+from config import VIS_DIR
+
 plt.switch_backend("Agg")
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-OUTPUT_DIR = REPOSITORY_ROOT / "assets" / "paper" / "visuals"
+OUTPUT_DIR = Path(VIS_DIR) / "preprint"
 OUTPUT_STEM = OUTPUT_DIR / "classification-performance"
 TEST_OUTPUT_STEM = OUTPUT_DIR / "classification-performance-test"
 
