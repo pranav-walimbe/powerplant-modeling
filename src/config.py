@@ -56,7 +56,7 @@ STRATIFICATION_AOI_FRACTION = 0.50  # highest active-median-NOx share of mapped 
 TRAIN_RECORDS_CSV = os.path.join(STRAT_BASE_DIR, "train_records.csv")  # train split metadata
 VAL_RECORDS_CSV = os.path.join(STRAT_BASE_DIR, "val_records.csv")  # validation split metadata
 TEST_RECORDS_CSV = os.path.join(STRAT_BASE_DIR, "test_records.csv")  # test split metadata
-VIS_DIR = "/global/home/users/pranavwalimbe/vis"  # output directory for visualizations
+VIS_DIR = "< YOUR PATH HERE >"  # output directory for visualizations
 
 # ============================================================================
 # HRRR data scraping
@@ -88,7 +88,7 @@ MIN_TIMESTEP_NO2_FINITE_FRACTION = 0.85  # inclusive coverage floor applied inde
 # ============================================================================
 # Delta-model training contract
 # ============================================================================
-RUNS_DIR = "/global/home/users/pranavwalimbe/model_runs/"  # output directory for model checkpoints and results
+RUNS_DIR = "< YOUR PATH HERE >"  # output directory for model checkpoints and results
 SEQUENCE_TIMESTEPS = 5  # five causal rasters spanning the early and late label windows
 MODEL_IMAGE_KEYS = ("no2", "temperature_2m_k", "wind_u_80m_mps", "wind_v_80m_mps")
 MODEL_MASK_KEYS = ("no2_mask",)
