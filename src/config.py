@@ -18,7 +18,7 @@ EARTHDATA_PASSWORD = os.getenv("EARTHDATA_PASSWORD")
 # ============================================================================
 EMISSIONS_START_DATE = date(2023, 8, 1)  # start of CAMPD hourly emissions pull
 EMISSIONS_END_DATE = date.today()  # request through the latest date available from CAMPD
-EMISSIONS_BASE_DIR = "/global/scratch/projects/fc_nitrates/ddp/nox/nox_emissions"  # HPC output directory for emissions
+EMISSIONS_BASE_DIR = "< YOUR PATH HERE >"  # HPC output directory for emissions
 EMISSIONS_RECORDS_PARQUET = os.path.join(
     EMISSIONS_BASE_DIR, "nox_emissions_all.parquet"
 )  # source hours in local standard time
@@ -29,7 +29,7 @@ FULL_DATA_PARQUET = os.path.join(
 # ============================================================================
 # TEMPO data scraping
 # ============================================================================
-TEMPO_BASE_DIR = "/global/scratch/projects/fc_nitrates/ddp/nox/TEMPO"
+TEMPO_BASE_DIR = "< YOUR PATH HERE >"
 TEMPO_LEVEL = "L2"  # processing level used by collection and preprocessing
 TEMPO_VERSION = "V04"  # supported values are V03 and V04
 TEMPO_PRODUCT = f"TEMPO_NO2_{TEMPO_LEVEL}"
@@ -50,7 +50,7 @@ TEMPO_MAX_DELTA_MINUTES = 70
 IMG_RANGE = 72  # spatial extent of extracted image patch (km)
 TARGET_LABEL_MODE = "overlap_weighted"  # interpolate CAMPD hours over each TEMPO interval
 MIN_CITY_POPULATION = 500000  # metro population a populated place needs to count as a major city
-STRAT_BASE_DIR = "/global/scratch/projects/fc_nitrates/ddp/nox/nox_powerplant_data"  # stratified split output directory
+STRAT_BASE_DIR = "< YOUR PATH HERE >"  # stratified split output directory
 STRATIFICATION_WINDOW_THRESHOLD = 250.0  # early-to-late mean change required for a change label
 STRATIFICATION_AOI_FRACTION = 0.50  # highest active-median-NOx share of mapped AOIs
 TRAIN_RECORDS_CSV = os.path.join(STRAT_BASE_DIR, "train_records.csv")  # train split metadata
@@ -61,7 +61,7 @@ VIS_DIR = "< YOUR PATH HERE >"  # output directory for visualizations
 # ============================================================================
 # HRRR data scraping
 # ============================================================================
-HRRR_DIR = "/global/scratch/projects/fc_nitrates/ddp/nox/HRRR"
+HRRR_DIR = "< YOUR PATH HERE >"
 HRRR_START_DATE = EMISSIONS_START_DATE
 HRRR_END_DATE = EMISSIONS_END_DATE
 
@@ -70,7 +70,7 @@ HRRR_END_DATE = EMISSIONS_END_DATE
 # ============================================================================
 DATASET_DIR = os.getenv(  # root for shared generation outputs
     "NO2_DATASET_DIR",
-    "/global/scratch/projects/fc_nitrates/ddp/nox/dataset",
+    "< YOUR PATH HERE >",
 )
 DATASET_RASTER_DIR = os.path.join(DATASET_DIR, "rasters")  # raster bundles for direct monolithic generation
 DATASET_DF = os.getenv(  # saved tabular features and targets
