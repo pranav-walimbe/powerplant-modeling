@@ -19,17 +19,19 @@ strat_dir="/global/scratch/projects/<ACCOUNT>/ddp/nox/nox_powerplant_data"
 recipient="<EMAIL>"
 mail_host="${SLURM_SUBMIT_HOST:-ln002.brc}"
 mail_log="/var/log/maillog"
-diagnostic="/global/home/users/<USER>/vis/stratification-window-behavior-${SLURM_JOB_ID}.png"
-monthly_prevalence="/global/home/users/<USER>/vis/stratification-monthly-prevalence-${SLURM_JOB_ID}.png"
-solar_hour_prevalence="/global/home/users/<USER>/vis/stratification-solar-hour-prevalence-${SLURM_JOB_ID}.png"
-aoi_characteristics_plot="/global/home/users/<USER>/vis/stratification-aoi-characteristics-${SLURM_JOB_ID}.png"
-aoi_characteristics_table="/global/home/users/<USER>/vis/stratification-aoi-characteristics-${SLURM_JOB_ID}.csv"
-aoi_selection_table="/global/home/users/<USER>/vis/stratification-aoi-selection-${SLURM_JOB_ID}.csv"
 
 cd "${repo_dir}"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
 export PYTHONPATH="${repo_dir}/src:${repo_dir}/src/delta-model"
+
+vis_dir=$(python -c 'from pathlib import Path; from config import VIS_DIR; print(Path(VIS_DIR).resolve())')
+diagnostic="${vis_dir}/stratification-window-behavior-${SLURM_JOB_ID}.png"
+monthly_prevalence="${vis_dir}/stratification-monthly-prevalence-${SLURM_JOB_ID}.png"
+solar_hour_prevalence="${vis_dir}/stratification-solar-hour-prevalence-${SLURM_JOB_ID}.png"
+aoi_characteristics_plot="${vis_dir}/stratification-aoi-characteristics-${SLURM_JOB_ID}.png"
+aoi_characteristics_table="${vis_dir}/stratification-aoi-characteristics-${SLURM_JOB_ID}.csv"
+aoi_selection_table="${vis_dir}/stratification-aoi-selection-${SLURM_JOB_ID}.csv"
 
 # Slurm 22.05 and later stopped propagating --cpus-per-task into srun
 export SRUN_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK}"

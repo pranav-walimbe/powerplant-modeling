@@ -34,7 +34,8 @@ if [[ "${DATASET_GENERATION_STAGE:-generate}" == "finalize" ]]; then
     mail_host="${SLURM_SUBMIT_HOST:-ln002.brc}"
     mail_log="/var/log/maillog"
     result_job_id="${SLURM_ARRAY_JOB_ID:-${SLURM_JOB_ID}}"
-    diagnostic="/global/home/users/<USER>/vis/dataset-window-behavior-${result_job_id}.png"
+    vis_dir=$(python -c 'from pathlib import Path; from config import VIS_DIR; print(Path(VIS_DIR).resolve())')
+    diagnostic="${vis_dir}/dataset-window-behavior-${result_job_id}.png"
 
     if [[ ! -s "${diagnostic}" ]]; then
         echo "Expected post-filter diagnostic was not created: ${diagnostic}" >&2

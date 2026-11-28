@@ -6,9 +6,10 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPOSITORY_ROOT))
 
+from config import VIS_DIR  # noqa: E402
 from scripts.visuals.common.plot_label_threshold_samples import generate  # noqa: E402
 
-OUTPUT_STEM = REPOSITORY_ROOT / "assets" / "paper" / "visuals" / "jgr" / "label-threshold-samples"
+OUTPUT_STEM = Path(VIS_DIR) / "jgr" / "label-threshold-samples"
 MAX_THRESHOLD_KG_PER_HOUR = 350.0
 THRESHOLD_STEP_KG_PER_HOUR = 5.0
 POUNDS_TO_KILOGRAMS = 0.45359237

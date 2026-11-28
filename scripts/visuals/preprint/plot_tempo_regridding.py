@@ -6,12 +6,13 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPOSITORY_ROOT))
 
+from config import VIS_DIR  # noqa: E402
 from scripts.visuals.common.plot_tempo_regridding import (  # noqa: E402
     RegriddingLayout,
     generate,
 )
 
-OUTPUT_STEM = REPOSITORY_ROOT / "assets" / "paper" / "visuals" / "preprint" / "tempo-regridding"
+OUTPUT_STEM = Path(VIS_DIR) / "preprint" / "tempo-regridding"
 LAYOUT = RegriddingLayout(
     figure_size=(6.0, 2.90),
     width_ratios=(1.0, 0.14, 1.0),

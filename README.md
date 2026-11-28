@@ -14,13 +14,13 @@ Official implementation of [Detecting Changes in Power Plant NOx Emissions Using
 
 - NASA’s TEMPO satellite instrument measures atmospheric NO₂ over North America roughly once an hour during daylight.
 - We develop a deep learning model that combines sequences of TEMPO observations with weather and plume transport inputs to classify a power plant’s NOₓ emissions as decreasing, steady, or increasing.
-- Our model outperforms a baseline that uses only time of day and seasonality, suggesting that satellite observations help detect changes in power plant activity.
+- Our model outperforms a baseline that uses only time of day and seasonality, suggesting that our satellite-based approach can help detect changes in power plant activity and be a useful framework for short-term monitoring.
 
 ## Example Sequence
 
 <p align="center">
   <a href="assets/paper/visuals/preprint/sample-construction.pdf">
-    <img src="assets/visuals/readme/sample-construction.png" width="1000" alt="Decrease-labeled five-observation sequence showing TEMPO NO2, wind, temperature, transport residuals, and temporal features.">
+    <img src="assets/readme/sample-construction.png" width="1000" alt="Decrease-labeled five-observation sequence showing TEMPO NO2, wind, temperature, transport residuals, and temporal features.">
   </a>
 </p>
 
@@ -30,7 +30,7 @@ Example decrease-labeled sequence from an AOI centered on the Hugh L. Spurlock G
 
 <p align="center">
   <a href="assets/paper/visuals/preprint/convgru-architecture.pdf">
-    <img src="assets/visuals/readme/convgru-architecture.png" width="1000" alt="ConvGRU architecture with separate observation and transport-residual encoders, recurrent updates, spatial pooling, and fusion with temporal features.">
+    <img src="assets/readme/convgru-architecture.png" width="1000" alt="ConvGRU architecture with separate observation and transport-residual encoders, recurrent updates, spatial pooling, and fusion with temporal features.">
   </a>
 </p>
 
@@ -40,7 +40,7 @@ ConvGRU architecture. Separate convolutional encoders process observation raster
 
 <p align="center">
   <a href="assets/paper/visuals/preprint/classification-performance-test.pdf">
-    <img src="assets/visuals/readme/classification-performance-test.png" width="1000" alt="Test-set per-class F1, recall, and macro-F1 comparing the time-only baseline MLP with ConvGRU.">
+    <img src="assets/readme/classification-performance-test.png" width="1000" alt="Test-set per-class F1, recall, and macro-F1 comparing the time-only baseline MLP with ConvGRU.">
   </a>
 </p>
 
@@ -49,7 +49,7 @@ Test performance on 22K+ sequences covering 116 active U.S. power plants. The ba
 ## Performance By Month
 
 <p align="center">
-  <img src="assets/visuals/readme/monthly-model-accuracy.png"
+  <img src="assets/readme/monthly-model-accuracy.png"
        width="44%" alt="Model accuracy by month">
 </p>
 
@@ -70,15 +70,21 @@ See the [setup and pipeline guide](assets/docs/setup_and_pipeline.md)
 │       ├── preprocessing/           # Mapping, splits, regridding, and dataset generation
 │       └── modeling/                # Models, training, evaluation, HPO, and ablations
 ├── scripts/
-│   ├── slurm/                       # Slurm scripts used to run the pipeline
-│   └── visuals/                     # Visuals plotting scripts
+│   ├── launch_dataset_generation.sh # Dataset generation launcher
+│   ├── slurm/                       # Slurm wrappers
+│   └── visuals/
+│       ├── common/                  # Shared plotting code
+│       ├── preprint/                # Preprint plotting scripts
+│       └── jgr/                     # JGR plotting scripts
 └── assets/
-    ├── docs/                        # Setup guide
+    ├── docs/
+    │   └── setup_and_pipeline.md
     ├── paper/
-    │   ├── paper.pdf
-    │   └── visuals/                 # Preprint and JGR visuals
-    └── visuals/
-        └── readme/                  # Visuals embedded in this README
+    │   ├── preprint-paper.pdf
+    │   └── visuals/
+    │       ├── preprint/            # Preprint figure PDFs
+    │       └── jgr/                 # JGR figure PDFs
+    └── readme/                      # PNGs displayed in this README
 ```
 
 ## Citation
