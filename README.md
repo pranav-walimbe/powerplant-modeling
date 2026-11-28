@@ -46,6 +46,13 @@ ConvGRU architecture. Separate convolutional encoders process observation raster
 
 Test performance on 22K+ sequences covering 116 active U.S. power plants. The baseline MLP uses only the four temporal features described above. Panels show per-class F1, per-class recall, and macro-F1.
 
+### Monthly Accuracy
+
+<p align="center">
+  <img src="assets/visuals/readme/monthly-model-accuracy.png"
+       width="1000" alt="Model accuracy by month">
+</p>
+
 ## Setup + Usage
 
 See the [setup and pipeline guide](assets/docs/setup_and_pipeline.md)
