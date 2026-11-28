@@ -10,12 +10,11 @@
 
 Official implementation of [Detecting Changes in Power Plant NOx Emissions Using Deep Learning and TEMPO Satellite Imagery](https://eartharxiv.org/repository/view/15747/).
 
-## TLDR
+## Overview
 
-- TEMPO is a geostationary satellite from NASA that measures trace gas concentrations over North America on a hourly basis
-- Satellite image based methods are useful for monitoring power plant emissions of pollutants like NOx
-- We use deep learning on sequences of TEMPO images along with weather, transport, and temporal inputs to classify power plant NOx emissions trajectories as increasing, steady, or decreasing
-- Our model identifies emissions signals beyond seasonal and daily patterns, suggesting sequential change detection may be a useful approach to satellite image based power plant monitoring
+- NASA’s TEMPO satellite instrument measures atmospheric NO₂ over North America roughly once an hour during daylight.
+- We develop a deep learning model that combines sequences of TEMPO observations with weather and plume transport inputs to classify a power plant’s NOₓ emissions as decreasing, steady, or increasing.
+- Our model outperforms a baseline that uses only time of day and seasonality, suggesting that satellite observations help detect changes in power plant activity.
 
 ## Example Sequence
 
