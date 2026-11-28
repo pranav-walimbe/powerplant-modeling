@@ -36,7 +36,7 @@ Example decrease-labeled sequence from an AOI centered on the Hugh L. Spurlock G
 
 ConvGRU architecture. Separate convolutional encoders process observation rasters and transport residuals across five timesteps. The final hidden state is fused with temporal features to classify the emissions trajectory as increasing, steady, or decreasing.
 
-## Results
+## Performance
 
 <p align="center">
   <a href="assets/paper/visuals/preprint/classification-performance-test.pdf">
@@ -46,7 +46,7 @@ ConvGRU architecture. Separate convolutional encoders process observation raster
 
 Test performance on 22K+ sequences covering 116 active U.S. power plants. The baseline MLP uses only the four temporal features described above. Panels show per-class F1, per-class recall, and macro-F1.
 
-### Monthly Accuracy
+## Performance By Month
 
 <p align="center">
   <img src="assets/visuals/readme/monthly-model-accuracy.png"
