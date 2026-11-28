@@ -62,29 +62,21 @@ See the [setup and pipeline guide](assets/docs/setup_and_pipeline.md)
 ## Repo Layout
 
 ```text
-.
-├── src/
-│   ├── config.py                    # Settings for full implementation
-│   ├── data-scraping/               # Data collection and facility enrichment
-│   └── delta-model/
-│       ├── preprocessing/           # Mapping, splits, regridding, and dataset generation
-│       └── modeling/                # Models, training, evaluation, HPO, and ablations
-├── scripts/
-│   ├── launch_dataset_generation.sh # Dataset generation launcher
-│   ├── slurm/                       # Slurm wrappers
-│   └── visuals/
-│       ├── common/                  # Shared plotting code
-│       ├── preprint/                # Preprint plotting scripts
-│       └── jgr/                     # JGR plotting scripts
-└── assets/
-    ├── docs/
-    │   └── setup_and_pipeline.md
-    ├── paper/
-    │   ├── preprint-paper.pdf
-    │   └── visuals/
-    │       ├── preprint/            # Preprint figure PDFs
-    │       └── jgr/                 # JGR figure PDFs
-    └── readme/                      # PNGs displayed in this README
+.                                      # Repository root
+├── src/                               # Pipeline source
+│   ├── config.py                      # Shared settings
+│   ├── data-scraping/                 # Data collection and facility enrichment
+│   └── delta-model/                   # Emissions change pipeline
+│       ├── preprocessing/             # Mapping, splits, and raster generation
+│       └── modeling/                  # Training, evaluation, and ablations
+├── scripts/                           # Launchers and figure generation
+│   ├── launch_dataset_generation.sh   # Sharded dataset launcher
+│   ├── slurm/                         # Slurm job wrappers
+│   └── visuals/                       # Preprint and JGR plotting scripts
+└── assets/                            # Documentation, paper, and figures
+    ├── docs/                          # Setup and pipeline guide
+    ├── paper/                         # preprint-paper.pdf and figures for both versions
+    └── readme/                        # PNGs displayed in this README
 ```
 
 ## Citation

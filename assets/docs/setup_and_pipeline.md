@@ -11,7 +11,7 @@ with CUDA 11.8.
 ```bash
 git clone https://github.com/pranav-walimbe/powerplant-modeling.git
 cd powerplant-modeling
-make setup
+uv sync --locked --python 3.11 --no-python-downloads
 ```
 
 Add source credentials to the ignored repository-root `.env`:

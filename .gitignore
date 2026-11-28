@@ -251,10 +251,9 @@ __marimo__/
 /assets/paper/visuals/jgr/*
 !/assets/paper/visuals/jgr/*.pdf
 
-# Keep the Savio Slurm and JGR formatting skills in the repository.
-/.agents/skills/*
-!/.agents/skills/savio-slurm/
-!/.agents/skills/jgr-format/
+# Local agent skills and developer commands.
+/.agents/
+/Makefile
 
 # Keep detailed modeling notes local; publish the setup and pipeline guide.
 /assets/docs/*
