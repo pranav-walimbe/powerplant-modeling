@@ -50,8 +50,10 @@ Test performance on 22K+ sequences covering 116 active U.S. power plants. The ba
 
 <p align="center">
   <img src="assets/visuals/readme/monthly-model-accuracy.png"
-       width="1000" alt="Model accuracy by month">
+       width="650" alt="Model accuracy by month">
 </p>
+
+Test-set classification accuracy of the baseline MLP and ConvGRU by month.
 
 ## Setup + Usage
 
