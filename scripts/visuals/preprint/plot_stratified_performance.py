@@ -124,17 +124,8 @@ def _change_magnitude_scores(
             tick_labels.append(f"{class_name}\n{stratum_name}")
             for model_name in MODEL_NAMES:
                 frame = frames[model_name].loc[record_indices]
-                scores[model_name].append(
-                    float(
-                        f1_score(
-                            frame[TRUE_CLASS_COLUMN],
-                            frame[PREDICTED_CLASS_COLUMN],
-                            labels=[class_index],
-                            average="macro",
-                            zero_division=0,
-                        )
-                    )
-                )
+                # Accuracy within a single true class is that class's recall.
+                scores[model_name].append(_accuracy(frame))
     score_arrays = {
         model_name: np.asarray(model_scores, dtype=np.float64) for model_name, model_scores in scores.items()
     }
@@ -374,18 +365,18 @@ def _save_panel(figure: plt.Figure, axis: plt.Axes, output_stem: Path) -> None:
 
 
 def _save_change_magnitude_figure(frames: dict[str, pd.DataFrame]) -> None:
-    # Compare model F1 across class-specific change-magnitude halves
+    # Compare model recall across class-specific change-magnitude halves
     tick_labels, scores = _change_magnitude_scores(frames)
     figure, axis = plt.subplots(figsize=PANEL_FIGURE_SIZE)
     _plot_bar_panel(
         axis,
         tick_labels,
         scores,
-        title=r"F1 by NO$_x$ change magnitude",
+        title=r"Recall by NO$_x$ change magnitude",
         x_label="",
-        y_label="F1 Score",
-        y_limits=(0.28, 0.90),
-        y_ticks=np.arange(0.3, 0.91, 0.1),
+        y_label="Recall",
+        y_limits=(0.0, 1.0),
+        y_ticks=np.linspace(0.0, 1.0, 6),
     )
     _save_panel(figure, axis, OUTPUT_STEMS[2])
 
