@@ -220,6 +220,7 @@ CLAUDE.md
 !/scripts/slurm/build_tempo_mapping_observations.sh
 !/scripts/slurm/email_model_results.sh
 !/scripts/slurm/generate_dataset.sh
+!/scripts/slurm/optimize_transport.sh
 !/scripts/slurm/refresh_campd_emissions.sh
 !/scripts/slurm/scrape_hrrr.sh
 !/scripts/slurm/scrape_locations.sh

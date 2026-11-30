@@ -14,7 +14,11 @@ cd powerplant-modeling
 uv sync --locked --python 3.11 --no-python-downloads
 ```
 
-Add source credentials to the ignored repository-root `.env`:
+Use the [Zenodo dataset](#start-from-the-zenodo-dataset) to train and evaluate
+the models with the paper's prepared inputs. To rebuild the dataset, follow
+[the source data pipeline](#rebuild-the-dataset-from-source).
+
+For a source data rebuild, add credentials to the ignored repository-root `.env`:
 
 ```dotenv
 CAMPD_API_KEY=your_campd_api_key
@@ -26,8 +30,8 @@ HRRR downloads use the public NOAA archive without credentials.
 
 ## Configure paths
 
-Replace the cluster paths in [`src/config.py`](../../src/config.py) with writable
-locations before running commands.
+Set the paths for your chosen workflow in [`src/config.py`](../../src/config.py)
+before running its commands.
 
 | Config parameter | Contents |
 |---|---|
@@ -37,9 +41,33 @@ locations before running commands.
 | `STRAT_BASE_DIR` | Train/validation/test record CSVs |
 | `DATASET_DIR` | Generated rasters, metadata, and persistent caches |
 | `VIS_DIR` | Preprocessing diagnostics and generated publication figures |
-| `RUNS_DIR` | Training, search, and ablation outputs |
+| `RUNS_DIR` | Training, parameter tuning, and ablation outputs |
 
-## 1. Collect source data
+## Start from the Zenodo dataset
+
+Download `modeling-dataset.tar` from the [versioned Zenodo dataset record](https://doi.org/10.5281/zenodo.24635264).
+It contains the paper's train, validation, and test records, their raster bundles,
+and the final model checkpoints. Keep the extracted directory structure so the
+relative raster paths in the CSVs resolve correctly.
+
+```bash
+export NO2_DATASET_DIR=/path/to/modeling-dataset
+export NO2_DATASET_DF="$NO2_DATASET_DIR/dataframes"
+mkdir -p "$NO2_DATASET_DIR"
+tar -xf /path/to/modeling-dataset.tar -C "$NO2_DATASET_DIR"
+```
+
+Set `RUNS_DIR` in `src/config.py` to a writable directory, then skip to
+[5. Train and evaluate](#5-train-and-evaluate). The Zenodo record also includes
+`run_config.json`, metrics, and test predictions for inspecting the archived
+results without retraining.
+
+## Rebuild the dataset from source
+
+Follow steps 1–4 to download the source data, build the TEMPO mappings,
+create the data splits, and generate the raster sequences.
+
+### 1. Collect source data
 
 Set collection dates in `src/config.py`. For the paper's period:
 
@@ -71,7 +99,7 @@ uv run python -u src/data-scraping/scrape_locations.py
 
 Run locations enrichment after emissions collection.
 
-## 2. Build TEMPO mappings
+### 2. Build TEMPO mappings
 
 ```bash
 uv run python -m preprocessing.tempo_mapping index --workers 4
@@ -93,7 +121,7 @@ Finish `index` before `observations`, and all observation tasks before stage 3.
 For a Slurm job array, each array task supplies its zero-based ID as `--task-id`
 and the total task count as `--task-count` to process a separate subset of months.
 
-## 3. Create split records
+### 3. Create split records
 
 ```bash
 uv run python -m preprocessing.stratify_plants
@@ -117,7 +145,7 @@ Optional diagnostic output paths can be supplied with `--diagnostic-output`,
 `--aoi-selection-output`. Defaults are under `VIS_DIR`. The Slurm wrapper
 adds the job ID to each diagnostic filename.
 
-## 4. Generate raster sequences
+### 4. Generate raster sequences
 
 ```bash
 uv run python -m preprocessing.generate_dataset --split all --batch-size 500
@@ -155,13 +183,29 @@ Refresh the affected cache after changing source data or regridding settings.
 For a separate experiment, configure a new `DATASET_DIR` and regenerate mappings,
 split records, and rasters as required by the changed settings.
 
+## Optional transport parameter tuning
+
+The classifiers use the transport parameters already set in `modeling.transport`.
+To repeat the parameter sweep, run this after preparing or extracting the dataset.
+
+```bash
+uv run python -m modeling.transport_optimize \
+    --train-samples 10000 --validation-samples 2500 --batch-size 256 --seed 42
+```
+
+On Savio, use `sbatch scripts/slurm/optimize_transport.sh`. The sweep scores the
+training and validation pairs separately and selects parameters on validation loss.
+It writes `transport_sweep_results.csv`, `train_pairs.csv`, `validation_pairs.csv`,
+and `transport_sweep_summary.png` to a new run directory under `RUNS_DIR`.
+Use `--output-dir` to choose a new location.
+
 ## 5. Train and evaluate
 
 ```bash
 uv run python -m modeling.train \
     --device cuda \
     --completed-raster-dir /tmp/no2-training/filled-rasters \
-    --head-dim 48
+    --head-dim 48 --seed 42
 ```
 
 This runs both the time-only MLP and ConvGRU. `--head-dim 48` selects the paper
