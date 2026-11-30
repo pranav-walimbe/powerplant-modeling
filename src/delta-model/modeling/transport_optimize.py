@@ -1,12 +1,4 @@
-"""Sweep reduced-order NO2 transport parameters on steady-emission raster pairs.
-
-The transport formulation follows a two-dimensional advection-diffusion-loss
-model for satellite NO2 columns (https://doi.org/10.5194/acp-19-12835-2019).
-Gaussian plume spread and exponential effective loss follow
-https://doi.org/10.5194/amt-14-7929-2021. Temperature is evaluated as a
-diagnostic because surface temperature alone does not determine OH or
-photolysis-driven NOx lifetime (https://doi.org/10.5194/acp-22-2745-2022).
-"""
+"""Sweep reduced-order NO2 transport parameters on steady-emission raster pairs."""
 
 from __future__ import annotations
 
