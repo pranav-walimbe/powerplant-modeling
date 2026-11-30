@@ -10,48 +10,9 @@ fi
 run_dir="$1"
 job_id="$2"
 recipient="$3"
-mail_host="${SLURM_SUBMIT_HOST:-ln002.brc}"
-mail_log="/var/log/maillog"
-class_f1_plot="${run_dir}/split_class_f1.png"
-class_accuracy_plot="${run_dir}/split_class_accuracy.png"
-loss_plot="${run_dir}/training_curves.png"
-characteristic_plot="${run_dir}/performance_by_characteristic.png"
-
-for artifact in \
-    "${class_f1_plot}" \
-    "${class_accuracy_plot}" \
-    "${loss_plot}" \
-    "${characteristic_plot}"; do
-    if [[ ! -s "${artifact}" ]]; then
-        echo "Expected result artifact is missing or empty: ${artifact}" >&2
-        exit 1
-    fi
-done
-
-echo "Emailing seasonal and vision-model results to ${recipient} via ${mail_host}"
-mail_log_offset=$(ssh -o BatchMode=yes -o ConnectTimeout=15 \
-    "${mail_host}" stat -c %s "${mail_log}")
-printf 'NO2 classification training completed successfully.\n\nThe attachments compare seasonal and context-aware vision models for the classification-only experiment.\n\nRun: %s\nJob: %s\n' \
-    "${run_dir}" \
-    "${job_id}" \
-    | ssh -o BatchMode=yes -o ConnectTimeout=15 "${mail_host}" \
-        "mailx -s 'NO2 classification results (${job_id})' \
-            -a '${class_f1_plot}' -a '${class_accuracy_plot}' -a '${loss_plot}' \
-            -a '${characteristic_plot}' '${recipient}'"
-
-delivery_confirmed=false
-for _ in {1..30}; do
-    if ssh -o BatchMode=yes -o ConnectTimeout=15 "${mail_host}" \
-        tail -c "+$((mail_log_offset + 1))" "${mail_log}" \
-        | grep -F "to=<${recipient}>" \
-        | grep -Fq 'status=sent'; then
-        delivery_confirmed=true
-        break
-    fi
-    sleep 1
-done
-if [[ "${delivery_confirmed}" != true ]]; then
-    echo "Could not confirm successful SMTP delivery in ${mail_log}" >&2
-    exit 1
-fi
-echo "Confirmed SMTP delivery of model results to ${recipient}"
+source "$(dirname -- "${BASH_SOURCE[0]}")/send_artifacts.sh"
+run_dir=$(cd -- "${run_dir}" && pwd -P)
+printf 'NO2 classification training completed successfully.\nRun: %s\nJob: %s\n' "${run_dir}" "${job_id}" \
+    | no2_send_artifacts "${recipient}" "NO2 classification results (${job_id})" \
+        "${run_dir}/split_class_f1.png" "${run_dir}/split_class_accuracy.png" \
+        "${run_dir}/training_curves.png" "${run_dir}/performance_by_characteristic.png"

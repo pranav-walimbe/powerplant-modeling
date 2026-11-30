@@ -1,7 +1,6 @@
 # Setup and pipeline
 
-The provided scripts are designed for UC Berkeley's
-Savio HPC environment but can be easily adapted to a different compute environment.
+Run the pipeline directly or use the Slurm wrappers with your cluster's settings.
 
 ## Environment
 
@@ -9,8 +8,9 @@ Requires Python 3.11, `uv`, and Linux x86-64. The lockfile uses PyTorch 2.3.1
 with CUDA 11.8.
 
 ```bash
-git clone https://github.com/pranav-walimbe/powerplant-modeling.git
-cd powerplant-modeling
+checkout=/path/to/checkout
+git clone https://github.com/pranav-walimbe/powerplant-modeling.git "$checkout"
+cd "$checkout"
 uv sync --locked --python 3.11 --no-python-downloads
 ```
 
@@ -31,7 +31,7 @@ HRRR downloads use the public NOAA archive without credentials.
 ## Configure paths
 
 Set the paths for your chosen workflow in [`src/config.py`](../../src/config.py)
-before running its commands.
+before running its commands. Use absolute paths for data shared across jobs.
 
 | Config parameter | Contents |
 |---|---|
@@ -123,6 +123,10 @@ and the total task count as `--task-count` to process a separate subset of month
 
 ### 3. Create split records
 
+Download the [Natural Earth 1:10m populated places archive](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/)
+using the “Download simple” option. Set `POPULATED_PLACES_PATH` to the local ZIP
+file in `src/config.py`.
+
 ```bash
 uv run python -m preprocessing.stratify_plants
 ```
@@ -193,7 +197,7 @@ uv run python -m modeling.transport_optimize \
     --train-samples 10000 --validation-samples 2500 --batch-size 256 --seed 42
 ```
 
-On Savio, use `sbatch scripts/slurm/optimize_transport.sh`. The sweep scores the
+For the Slurm runner, see [Cluster launchers](#cluster-launchers). The sweep scores the
 training and validation pairs separately and selects parameters on validation loss.
 It writes `transport_sweep_results.csv`, `train_pairs.csv`, `validation_pairs.csv`,
 and `transport_sweep_summary.png` to a new run directory under `RUNS_DIR`.
@@ -204,7 +208,7 @@ Use `--output-dir` to choose a new location.
 ```bash
 uv run python -m modeling.train \
     --device cuda \
-    --completed-raster-dir /tmp/no2-training/filled-rasters \
+    --completed-raster-dir /path/to/scratch/no2-training/filled-rasters \
     --head-dim 48 --seed 42
 ```
 
@@ -216,7 +220,7 @@ validation, and test splits after checkpoint selection by validation macro F1.
 
 | Argument / config | Default / use |
 |---|---|
-| `--completed-raster-dir` | Required; temporary interpolated rasters below `/tmp`. Allow enough local disk space |
+| `--completed-raster-dir` | Writable directory for temporary interpolated rasters. Allow enough disk space |
 | `--device` | `auto`; accepts `auto`, `cpu`, `cuda` |
 | `--batch-size` | `128`; reduce for GPU memory limits |
 | `--workers` | `min(4, NUM_CORES)`; data-loader workers |
@@ -255,7 +259,7 @@ Inspect `run_config.json` for the parameters used, `results.json` for metrics,
 ```bash
 uv run python -m modeling.optimize \
     --device cuda \
-    --completed-raster-dir /tmp/no2-hpo/filled-rasters \
+    --completed-raster-dir /path/to/scratch/no2-hpo/filled-rasters \
     --trials 24 --batch-size 128 --epochs 100 --workers 4 --seed 42
 ```
 
@@ -264,7 +268,7 @@ uv run python -m modeling.optimize \
 | `--trials` | `24`; trials attempted in this invocation, including when resuming |
 | `--study-name` | `classification-hpo`; retain the name when resuming |
 | `--study-dir` | New timestamped directory under `RUNS_DIR`; supply an existing directory to resume |
-| `--completed-raster-dir` | Required; temporary completed rasters below `/tmp` |
+| `--completed-raster-dir` | Writable directory for temporary completed rasters |
 | `--device`, `--batch-size`, `--epochs`, `--workers`, `--prefetch-factor`, `--seed` | Same defaults as training |
 
 Resume with 12 additional trials:
@@ -272,7 +276,7 @@ Resume with 12 additional trials:
 ```bash
 uv run python -m modeling.optimize \
     --device cuda \
-    --completed-raster-dir /tmp/no2-hpo/filled-rasters \
+    --completed-raster-dir /path/to/scratch/no2-hpo/filled-rasters \
     --study-dir /path/to/existing/study \
     --study-name classification-hpo --trials 12
 ```
@@ -298,10 +302,10 @@ training defaults. The study directory also contains `trials.csv`, `study.db`,
 ```bash
 uv run python -m modeling.ablation \
     --device cuda \
-    --completed-raster-dir /tmp/no2-ablation/filled-rasters
+    --completed-raster-dir /path/to/scratch/no2-ablation/filled-rasters
 ```
 
-- `--completed-raster-dir` is required; use a directory below `/tmp`.
+- `--completed-raster-dir` is required; choose a writable scratch location.
 - `--device` defaults to `cuda`; use `cpu` for CPU execution.
 - Edit `ABLATIONS` in [`ablation.py`](../../src/delta-model/modeling/ablation.py)
   to change experiments. The runner executes the baseline and all listed input
@@ -322,10 +326,24 @@ generates the preprint's overall performance plots.
 uv run python scripts/visuals/preprint/plot_classification_performance.py
 ```
 
-The plotting scripts save PDFs and PNGs to `VIS_DIR/preprint/` or
-`VIS_DIR/jgr/` by default. The same figure can have a different layout in
-each directory. For plots that use saved model outputs, configure `RUNS_DIR`
-and set the script's `RUN_DIR` if you are using a different run.
+The plotting scripts save figures under the configured `VIS_DIR`, in the
+`preprint/` or `jgr/` subdirectory.
+
+Pass `--run-dir` to the monthly, solar-hour, and stratified performance scripts.
+Point it to the directory containing `test_predictions.csv` and
+`seasonal_test_predictions.csv` from your run or the
+[Zenodo results](https://doi.org/10.5281/zenodo.24635264). The stratified plot
+also uses AOI metadata from the configured `FULL_DATA_PARQUET`.
+
+```bash
+uv run python scripts/visuals/jgr/plot_stratified_performance.py --run-dir /path/to/results
+```
+
+The class-agreement and sample-construction scripts also take `--run-dir`.
+They read `normalization_stats.json` and the configured modeling data.
+Sample construction also reads `run_config.json`. For the TEMPO regridding
+example, pass `--granule /path/to/granule.nc` if the source file is outside
+its standard location under the configured `TEMPO_DIR`.
 
 The repository includes the [preprint PDF](../paper/preprint-paper.pdf),
 [preprint figures](../paper/visuals/preprint/), [JGR figures](../paper/visuals/jgr/),
@@ -334,9 +352,30 @@ these published files.
 
 ## Cluster launchers
 
-[`scripts/launch_dataset_generation.sh`](../../scripts/launch_dataset_generation.sh)
-submits the worker array and finalizer for sharded dataset generation. The
-Slurm wrappers are in [`scripts/slurm/`](../../scripts/slurm/). Before using
-the launchers, replace `<USER>`, `<ACCOUNT>`, and `<EMAIL>`, update checkout/storage/log
-paths, and check the requested cluster resources. Some wrappers also use SSH
-and `mailx` for result emails; adapt those settings for your environment.
+Run the Slurm wrappers in [`scripts/slurm/`](../../scripts/slurm/) from your
+checkout or select it with `sbatch --chdir` or `NO2_REPOSITORY_DIR`.
+Activate the project environment before submission or set `NO2_PYTHON`
+to the path of its Python executable. Supply any account, partition, QoS, and
+log paths required by your cluster at submission. For example, with
+`repo_dir`, `log_dir`, `account`, and `partition` set for your site:
+
+```bash
+mkdir -p "$log_dir"
+sbatch --chdir "$repo_dir" --account "$account" --partition "$partition" \
+    --output "$log_dir/%x-%j.log" --error "$log_dir/%x-%j.err" \
+    "$repo_dir/scripts/slurm/optimize_transport.sh"
+```
+
+The [dataset launcher](../../scripts/launch_dataset_generation.sh) submits a
+worker array and finalizer. The
+[TEMPO mapping launcher](../../scripts/slurm/submit_tempo_mapping.sh) submits an
+index job and dependent mapping array. Set `SBATCH_ACCOUNT`, `SBATCH_PARTITION`,
+`SBATCH_QOS`, `SBATCH_OUTPUT`, and `SBATCH_ERROR` as needed before running these
+launchers so their submissions inherit your cluster settings.
+
+For scratch storage, set `NO2_JOB_TMP_DIR` to a writable directory on the
+compute node, or use the cluster's `SLURM_TMPDIR` or `TMPDIR` when available.
+To receive result attachments, set `NO2_RESULTS_EMAIL` where `mailx` is
+available. If mail runs on a separate host, set `NO2_MAIL_HOST` to an SSH host
+with access to the same output files. `NO2_MAIL_LOG` optionally points to the
+mail log for delivery verification.

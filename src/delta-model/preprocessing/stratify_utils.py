@@ -14,6 +14,7 @@ from config import (
     IMG_RANGE,
     IMG_SIZE,
     MIN_CITY_POPULATION,
+    POPULATED_PLACES_PATH,
     SEQUENCE_TIMESTEPS,
     TARGET_LABEL_MODE,
     TEMPO_MAX_DELTA_MINUTES,
@@ -30,13 +31,10 @@ HRRR_PRODUCT = "wrfsfcf00"  # hourly surface analysis product named in every HRR
 HRRR_FIELD_SLUG = "wind-temp-blh"  # existing HRRR files include BLH but the dataset ignores it
 WGS84_TO_CONUS = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True)
 CONUS_TO_WGS84 = Transformer.from_crs("EPSG:5070", "EPSG:4326", always_xy=True)
-POPULATED_PLACES_PATH = Path(
-    "/global/scratch/projects/fc_nitrates/ddp/nox/reference/ne_10m_populated_places_simple.zip"
-)
 HASH_MODULUS = 1_000_000_007
 
 
-def load_major_cities(path: Path = POPULATED_PLACES_PATH) -> pl.DataFrame:
+def load_major_cities(path: Path = Path(POPULATED_PLACES_PATH)) -> pl.DataFrame:
     """Load centroids of populated places meeting the major-city population threshold.
 
     Args:

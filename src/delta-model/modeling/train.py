@@ -503,8 +503,6 @@ def main() -> None:
     _seed_everything(args.seed)
     device = _device(args.device)
     completed_root = Path(args.completed_raster_dir).resolve()
-    if Path("/tmp") not in completed_root.parents:
-        raise ValueError("Completed raster directory must be under job-local /tmp")
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     run_name = f"classification_only_zscore_{timestamp}"
     run_dir = Path(RUNS_DIR) / run_name

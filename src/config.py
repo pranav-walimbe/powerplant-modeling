@@ -50,6 +50,7 @@ TEMPO_MAX_DELTA_MINUTES = 70
 IMG_RANGE = 72  # spatial extent of extracted image patch (km)
 TARGET_LABEL_MODE = "overlap_weighted"  # interpolate CAMPD hours over each TEMPO interval
 MIN_CITY_POPULATION = 500000  # metro population a populated place needs to count as a major city
+POPULATED_PLACES_PATH = "< YOUR PATH HERE >"  # Natural Earth populated-places archive
 STRAT_BASE_DIR = "< YOUR PATH HERE >"  # stratified split output directory
 STRATIFICATION_WINDOW_THRESHOLD = 250.0  # early-to-late mean change required for a change label
 STRATIFICATION_AOI_FRACTION = 0.50  # highest active-median-NOx share of mapped AOIs

@@ -60,10 +60,10 @@ class RegriddingLayout:
     bottom: float
 
 
-def _load_example() -> tuple[AoiGrid, GranulePixels, np.ndarray]:
+def _load_example(granule: Path) -> tuple[AoiGrid, GranulePixels, np.ndarray]:
     # Reproduce the selected real scan with the production regridding path
     grid = AoiGrid.from_lon_lat(EXAMPLE_AOI_ID, EXAMPLE_LONGITUDE, EXAMPLE_LATITUDE)
-    pixels = read_granule_pixels(str(Path(TEMPO_DIR) / EXAMPLE_GRANULE))
+    pixels = read_granule_pixels(str(granule))
     selected = build_granule_spatial_index(pixels).select_grid(grid)
     raster = regrid_aoi_raster(selected, grid)
     return grid, selected, raster.no2
@@ -103,7 +103,9 @@ def _format_map_axis(axis: plt.Axes) -> None:
     axis.spines[["top", "right"]].set_visible(False)
 
 
-def generate(output_stem: Path, layout: RegriddingLayout) -> None:
+def generate(
+    output_stem: Path, layout: RegriddingLayout, *, granule: Path | None = None
+) -> None:
     """Generate PDF and PNG regridding figures with a supplied paper layout."""
     plt.rcParams.update(
         {
@@ -115,7 +117,7 @@ def generate(output_stem: Path, layout: RegriddingLayout) -> None:
             "ps.fonttype": 42,
         }
     )
-    grid, pixels, gridded = _load_example()
+    grid, pixels, gridded = _load_example(granule if granule is not None else Path(TEMPO_DIR) / EXAMPLE_GRANULE)
     vertices, accepted = _project_footprints(grid, pixels)
     accepted_values = pixels.values[accepted] / NO2_SCALE
     normalization = colors.Normalize(
