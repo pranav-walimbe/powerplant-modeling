@@ -14,11 +14,7 @@ cd powerplant-modeling
 uv sync --locked --python 3.11 --no-python-downloads
 ```
 
-Use the [Zenodo dataset](#start-from-the-zenodo-dataset) to train and evaluate
-the models with the paper's prepared inputs. To rebuild the dataset, follow
-[the source data pipeline](#rebuild-the-dataset-from-source).
-
-For a source data rebuild, add credentials to the ignored repository-root `.env`:
+Add credentials to the ignored repository-root `.env`:
 
 ```dotenv
 CAMPD_API_KEY=your_campd_api_key
@@ -30,8 +26,7 @@ HRRR downloads use the public NOAA archive without credentials.
 
 ## Configure paths
 
-Set the paths for your chosen workflow in [`src/config.py`](../../src/config.py)
-before running its commands.
+Set the paths in [`src/config.py`](../../src/config.py) before running the pipeline.
 
 | Config parameter | Contents |
 |---|---|
@@ -43,29 +38,7 @@ before running its commands.
 | `VIS_DIR` | Preprocessing diagnostics and generated publication figures |
 | `RUNS_DIR` | Training, parameter tuning, and ablation outputs |
 
-## Start from the Zenodo dataset
-
-Download `modeling-dataset.tar` from the [versioned Zenodo dataset record](https://doi.org/10.5281/zenodo.24635264).
-It contains the paper's train, validation, and test records, their raster bundles,
-and the final model checkpoints. Keep the extracted directory structure so the
-relative raster paths in the CSVs resolve correctly.
-
-```bash
-export NO2_DATASET_DIR=/path/to/modeling-dataset
-export NO2_DATASET_DF="$NO2_DATASET_DIR/dataframes"
-mkdir -p "$NO2_DATASET_DIR"
-tar -xf /path/to/modeling-dataset.tar -C "$NO2_DATASET_DIR"
-```
-
-Set `RUNS_DIR` in `src/config.py` to a writable directory, then skip to
-[5. Train and evaluate](#5-train-and-evaluate). The Zenodo record also includes
-`run_config.json`, metrics, and test predictions for inspecting the archived
-results without retraining.
-
-## Rebuild the dataset from source
-
-Follow steps 1–4 to download the source data, build the TEMPO mappings,
-create the data splits, and generate the raster sequences.
+## Build the dataset
 
 ### 1. Collect source data
 
@@ -194,7 +167,7 @@ split records, and rasters as required by the changed settings.
 ## Optional transport parameter tuning
 
 The classifiers use the transport parameters already set in `modeling.transport`.
-To repeat the parameter sweep, run this after preparing or extracting the dataset.
+To repeat the parameter sweep, run this after generating the dataset.
 
 ```bash
 uv run python -m modeling.transport_optimize \
