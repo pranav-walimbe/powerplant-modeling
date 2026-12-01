@@ -9,15 +9,15 @@
 #SBATCH --time=72:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=/global/home/users/<USER>/no2-modeling/logs/%x-%j.log
-#SBATCH --error=/global/home/users/<USER>/no2-modeling/logs/%x-%j.err
+#SBATCH --output=<REPO_DIR>/logs/%x-%j.log
+#SBATCH --error=<REPO_DIR>/logs/%x-%j.err
 
 set -euo pipefail
 
-cd "/global/home/users/<USER>/no2-modeling"
+cd "<REPO_DIR>"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-export PYTHONPATH="/global/home/users/<USER>/no2-modeling/src:/global/home/users/<USER>/no2-modeling/src/delta-model"
+export PYTHONPATH="<REPO_DIR>/src:<REPO_DIR>/src/delta-model"
 
 python -c 'from config import TEMPO_LEVEL, TEMPO_VERSION
 if (TEMPO_LEVEL, TEMPO_VERSION) != ("L2", "V04"):

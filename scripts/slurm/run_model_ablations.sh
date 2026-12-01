@@ -10,21 +10,21 @@
 #SBATCH --time=08:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=/global/home/users/<USER>/no2-modeling/logs/%x-%j.log
-#SBATCH --error=/global/home/users/<USER>/no2-modeling/logs/%x-%j.err
+#SBATCH --output=<REPO_DIR>/logs/%x-%j.log
+#SBATCH --error=<REPO_DIR>/logs/%x-%j.err
 
 set -euo pipefail
 
-cd "/global/home/users/<USER>/no2-modeling"
+cd "<REPO_DIR>"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-export PYTHONPATH="/global/home/users/<USER>/no2-modeling/src:/global/home/users/<USER>/no2-modeling/src/delta-model"
+export PYTHONPATH="<REPO_DIR>/src:<REPO_DIR>/src/delta-model"
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 
-shared_dataset_dir="/global/scratch/projects/<ACCOUNT>/ddp/nox/dataset"
+shared_dataset_dir="<DATASET_DIR>"
 node_work_dir="/tmp/no2-model-ablation-${SLURM_JOB_ID:?SLURM_JOB_ID is not set}"
 node_dataframe_dir="${node_work_dir}/dataframes"
 mkdir -p "${node_work_dir}"
@@ -47,8 +47,8 @@ fi
 export NO2_DATASET_DF="${node_dataframe_dir}"
 df -h "${node_work_dir}"
 
-mkdir -p "/global/home/users/<USER>/.cache"
-ablation_output=$(mktemp "/global/home/users/<USER>/.cache/ablate-no2-${SLURM_JOB_ID}.XXXXXX.log")
+mkdir -p "<CACHE_DIR>"
+ablation_output=$(mktemp "<CACHE_DIR>/ablate-no2-${SLURM_JOB_ID}.XXXXXX.log")
 trap 'rm -f -- "${ablation_output}"' EXIT
 recipient="<EMAIL>"
 mail_host="${SLURM_SUBMIT_HOST:-ln002.brc}"

@@ -1,5 +1,6 @@
 """Generate the full-width metric-unit JGR version of paper Figure 4."""
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -14,8 +15,12 @@ POUNDS_TO_KILOGRAMS = 0.45359237
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-dir", type=Path, required=True)
+    args = parser.parse_args()
     generate(
         OUTPUT_STEM,
+        run_dir=args.run_dir,
         figure_size=(6.5, 2.10),
         nox_delta_scale=POUNDS_TO_KILOGRAMS,
         nox_delta_units="kg/h",

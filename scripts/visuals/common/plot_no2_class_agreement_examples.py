@@ -10,12 +10,10 @@ from matplotlib import colors
 from modeling.dataset import NormalizationStats, NOxDataset
 from modeling.train import _bilinear_interpolation_fill
 
-from config import MODEL_IMAGE_KEYS, RUNS_DIR
+from config import MODEL_IMAGE_KEYS
 
 plt.switch_backend("Agg")
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = Path(RUNS_DIR) / "classification_only_zscore_20261007_202105"
 NO2_DISPLAY_SCALE = 1.0e15
 
 
@@ -34,9 +32,9 @@ EXAMPLES = (
 )
 
 
-def _load_examples() -> tuple[list[np.ndarray], list[float]]:
+def _load_examples(run_dir: Path) -> tuple[list[np.ndarray], list[float]]:
     # Load both records and bilinearly fill missing NO2 pixels
-    with (RUN_DIR / "normalization_stats.json").open() as source:
+    with (run_dir / "normalization_stats.json").open() as source:
         stats = NormalizationStats.from_dict(json.load(source))
     dataset = NOxDataset("train", stats)
     sequences: list[np.ndarray] = []
@@ -148,6 +146,7 @@ def _plot_example(
 def generate(
     output_stem: Path,
     *,
+    run_dir: Path,
     figure_size: tuple[float, float],
     nox_delta_scale: float,
     nox_delta_units: str,
@@ -164,7 +163,7 @@ def generate(
             "ps.fonttype": 42,
         }
     )
-    sequences, nox_deltas = _load_examples()
+    sequences, nox_deltas = _load_examples(run_dir)
     normalization = _normalization(sequences)
     figure = plt.figure(figsize=figure_size)
     layout = figure.add_gridspec(

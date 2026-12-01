@@ -7,12 +7,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from config import MODEL_CLASS_NAMES, RUNS_DIR
+from config import MODEL_CLASS_NAMES
 
 plt.switch_backend("Agg")
 
-
-DEFAULT_RUN_DIR = Path(RUNS_DIR) / "classification_only_zscore_20261007_202105"
 
 MODEL_NAMES = ("Baseline MLP", "ConvGRU")
 MODEL_FILES = ("seasonal_test_predictions.csv", "test_predictions.csv")

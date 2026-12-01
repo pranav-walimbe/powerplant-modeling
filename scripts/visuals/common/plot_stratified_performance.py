@@ -9,12 +9,10 @@ import pandas as pd
 import polars as pl
 from sklearn.metrics import f1_score
 
-from config import FULL_DATA_PARQUET, MODEL_CLASS_NAMES, RUNS_DIR
+from config import FULL_DATA_PARQUET, MODEL_CLASS_NAMES
 
 plt.switch_backend("Agg")
 
-
-DEFAULT_RUN_DIR = Path(RUNS_DIR) / "classification_only_zscore_20261007_202105"
 
 MODEL_NAMES = ("Baseline MLP", "ConvGRU")
 MODEL_FILES = ("seasonal_test_predictions.csv", "test_predictions.csv")

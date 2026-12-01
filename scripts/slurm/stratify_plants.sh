@@ -9,13 +9,13 @@
 #SBATCH --time=00:30:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=/global/home/users/<USER>/no2-modeling/logs/%x-%j.log
-#SBATCH --error=/global/home/users/<USER>/no2-modeling/logs/%x-%j.err
+#SBATCH --output=<REPO_DIR>/logs/%x-%j.log
+#SBATCH --error=<REPO_DIR>/logs/%x-%j.err
 
 set -euo pipefail
 
-repo_dir="${NO2_REPOSITORY_DIR:-/global/home/users/<USER>/no2-modeling}"
-strat_dir="/global/scratch/projects/<ACCOUNT>/ddp/nox/nox_powerplant_data"
+repo_dir="<REPO_DIR>"
+strat_dir="<STRAT_BASE_DIR>"
 recipient="<EMAIL>"
 mail_host="${SLURM_SUBMIT_HOST:-ln002.brc}"
 mail_log="/var/log/maillog"

@@ -13,13 +13,10 @@ from modeling.dataset import NormalizationStats, NOxDataset
 from modeling.train import _bilinear_interpolation_fill
 from modeling.transport import TransportConfig, TransportTransform
 
-from config import MODEL_CLASS_NAMES, MODEL_IMAGE_KEYS, RUNS_DIR
+from config import MODEL_CLASS_NAMES, MODEL_IMAGE_KEYS
 
 plt.switch_backend("Agg")
 
-
-REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
-RUN_DIR = Path(RUNS_DIR) / "classification_only_zscore_20261007_202105"
 
 EXAMPLE_TRAIN_INDEX = 27_621
 EXAMPLE_AOI_ID = 6_041
@@ -44,10 +41,10 @@ def _transport_config(metadata: dict[str, object]) -> TransportConfig:
     )
 
 
-def _load_example() -> tuple[np.ndarray, np.ndarray, str, float]:
+def _load_example(run_dir: Path) -> tuple[np.ndarray, np.ndarray, str, float]:
     # Recreate EDA example 4 through the recorded model-input pipeline
-    run_config = _load_json(RUN_DIR / "run_config.json")
-    stats = NormalizationStats.from_dict(_load_json(RUN_DIR / "normalization_stats.json"))
+    run_config = _load_json(run_dir / "run_config.json")
+    stats = NormalizationStats.from_dict(_load_json(run_dir / "normalization_stats.json"))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     dataset = NOxDataset("train", stats)
     image, _, _, label_index, _ = dataset[EXAMPLE_TRAIN_INDEX]
@@ -334,6 +331,7 @@ def _plot_temporal_features(figure: plt.Figure) -> None:
 def generate(
     output_stem: Path,
     *,
+    run_dir: Path,
     figure_size: tuple[float, float],
     nox_delta_scale: float,
     nox_delta_units: str,
@@ -349,7 +347,7 @@ def generate(
             "ps.fonttype": 42,
         }
     )
-    physical, residuals, label, nox_delta = _load_example()
+    physical, residuals, label, nox_delta = _load_example(run_dir)
     no2 = physical[:, MODEL_IMAGE_KEYS.index("no2")] / NO2_DISPLAY_SCALE
     temperature = physical[:, MODEL_IMAGE_KEYS.index("temperature_2m_k")]
     wind_u = physical[:, MODEL_IMAGE_KEYS.index("wind_u_80m_mps")]

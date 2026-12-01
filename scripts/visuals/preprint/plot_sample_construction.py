@@ -1,5 +1,6 @@
 """Generate the preprint version of the sample-construction paper figure."""
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -13,8 +14,12 @@ OUTPUT_STEM = Path(VIS_DIR) / "preprint" / "sample-construction"
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-dir", type=Path, required=True)
+    args = parser.parse_args()
     generate(
         OUTPUT_STEM,
+        run_dir=args.run_dir,
         figure_size=(7.15, 2.32),
         nox_delta_scale=1.0,
         nox_delta_units="lb/hr",
