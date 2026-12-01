@@ -10,23 +10,24 @@
 #SBATCH --time=08:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=logs/%x-%j.log
-#SBATCH --error=logs/%x-%j.err
+#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%j.log
+#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%j.err
 
 set -euo pipefail
 
+cd "/path/to/powerplant-modeling"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-export PYTHONPATH="${PWD}/src:${PWD}/src/delta-model"
+export PYTHONPATH="/path/to/powerplant-modeling/src:/path/to/powerplant-modeling/src/delta-model"
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export MPLBACKEND=Agg
-export MPLCONFIGDIR="${HOME}/.cache/matplotlib"
+export MPLCONFIGDIR="/path/to/cache/matplotlib"
 mkdir -p "${MPLCONFIGDIR}"
 
-shared_dataframe_dir=$(python -c 'from config import DATASET_DF; print(DATASET_DF)')
+shared_dataset_dir="/path/to/modeling-dataset"
 node_work_dir="/tmp/no2-model-hpo-${SLURM_JOB_ID:?SLURM_JOB_ID is not set}"
 mkdir -p "${node_work_dir}"
 if [[ ! -w "${node_work_dir}" ]]; then
@@ -39,7 +40,7 @@ staging_succeeded=false
 for attempt in 1 2 3; do
     staging_dir="${node_work_dir}/dataframes-stage-${attempt}"
     echo "Dataset staging attempt ${attempt}/3 on ${HOSTNAME}"
-    if cp -a "${shared_dataframe_dir}" "${staging_dir}"; then
+    if cp -a "${shared_dataset_dir}/dataframes" "${staging_dir}"; then
         mv "${staging_dir}" "${node_dataframe_dir}"
         staging_succeeded=true
         break

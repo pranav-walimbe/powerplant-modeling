@@ -9,18 +9,21 @@
 #SBATCH --time=00:30:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=logs/%x-%j.log
-#SBATCH --error=logs/%x-%j.err
+#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%j.log
+#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%j.err
 
 set -euo pipefail
 
-recipient=""  # Optional address for result attachments.
+repo_dir="${NO2_REPOSITORY_DIR:-/path/to/powerplant-modeling}"
+strat_dir="/path/to/split-records"
+recipient="<EMAIL>"
 mail_host="${SLURM_SUBMIT_HOST:-ln002.brc}"
 mail_log="/var/log/maillog"
 
+cd "${repo_dir}"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-export PYTHONPATH="${PWD}/src:${PWD}/src/delta-model"
+export PYTHONPATH="${repo_dir}/src:${repo_dir}/src/delta-model"
 
 vis_dir=$(python -c 'from pathlib import Path; from config import VIS_DIR; print(Path(VIS_DIR).resolve())')
 diagnostic="${vis_dir}/stratification-window-behavior-${SLURM_JOB_ID}.png"
@@ -54,10 +57,6 @@ for artifact in \
         exit 1
     fi
 done
-if [[ -z "${recipient}" ]]; then
-    exit 0
-fi
-strat_dir=$(python -c 'from config import STRAT_BASE_DIR; print(STRAT_BASE_DIR)')
 train_records=$(($(wc -l < "${strat_dir}/train_records.csv") - 1))
 val_records=$(($(wc -l < "${strat_dir}/val_records.csv") - 1))
 test_records=$(($(wc -l < "${strat_dir}/test_records.csv") - 1))

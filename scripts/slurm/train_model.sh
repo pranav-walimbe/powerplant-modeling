@@ -10,24 +10,25 @@
 #SBATCH --time=02:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=logs/%x-%j.log
-#SBATCH --error=logs/%x-%j.err
+#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%j.log
+#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%j.err
 
 set -euo pipefail
 
+cd "/path/to/powerplant-modeling"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-experiment_source_root="${EXPERIMENT_SOURCE_ROOT:-${PWD}}"
+experiment_source_root="${EXPERIMENT_SOURCE_ROOT:-/path/to/powerplant-modeling}"
 export PYTHONPATH="${experiment_source_root}/src:${experiment_source_root}/src/delta-model"
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export MPLBACKEND=Agg
-export MPLCONFIGDIR="${HOME}/.cache/matplotlib"
+export MPLCONFIGDIR="/path/to/cache/matplotlib"
 mkdir -p "${MPLCONFIGDIR}"
 
-shared_dataframe_dir=$(python -c 'from config import DATASET_DF; print(DATASET_DF)')
+shared_dataset_dir="/path/to/modeling-dataset"
 node_work_dir="/tmp/no2-model-training-${SLURM_JOB_ID:?SLURM_JOB_ID is not set}"
 mkdir -p "${node_work_dir}"
 if [[ ! -w "${node_work_dir}" ]]; then
@@ -36,14 +37,14 @@ if [[ ! -w "${node_work_dir}" ]]; then
 fi
 node_dataframe_dir="${node_work_dir}/dataframes"
 echo "Staging split metadata into ${node_dataframe_dir}"
-cp -a "${shared_dataframe_dir}" "${node_dataframe_dir}"
+cp -a "${shared_dataset_dir}/dataframes" "${node_dataframe_dir}"
 export NO2_DATASET_DF="${node_dataframe_dir}"
 df -h "${node_work_dir}"
 
-mkdir -p "${HOME}/.cache"
-training_output=$(mktemp "${HOME}/.cache/train-no2-${SLURM_JOB_ID}.XXXXXX.log")
+mkdir -p "/path/to/cache"
+training_output=$(mktemp "/path/to/cache/train-no2-${SLURM_JOB_ID}.XXXXXX.log")
 trap 'rm -f -- "${training_output}"' EXIT
-recipient=""  # Optional address for result attachments.
+recipient="<EMAIL>"
 
 # Slurm 22.05 and later stopped propagating --cpus-per-task into srun
 export SRUN_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK}"
@@ -67,11 +68,6 @@ srun python -u -m modeling.train \
     --scheduler-factor 0.50 \
     --early-stop-patience 10 \
     | tee "${training_output}"
-
-if [[ -z "${recipient}" ]]; then
-    exit 0
-fi
-
 echo "Training command completed; locating result artifacts"
 
 run_dir="$(sed -n 's/^Training .*; outputs: //p' "${training_output}" | tail -n 1)"

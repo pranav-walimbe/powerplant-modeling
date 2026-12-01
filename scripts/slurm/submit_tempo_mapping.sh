@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
+cd "/path/to/powerplant-modeling"
 mkdir -p logs
 
 index_job_id="$(sbatch --parsable scripts/slurm/build_tempo_mapping_index.sh "$@")"

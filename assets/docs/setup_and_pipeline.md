@@ -123,9 +123,13 @@ and the total task count as `--task-count` to process a separate subset of month
 
 ### 3. Create split records
 
-Set `POPULATED_PLACES_PATH` in `src/config.py` to the local
-[Natural Earth populated places ZIP](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/)
-from the “Download simple” option.
+Download the Natural Earth populated places ZIP and set `POPULATED_PLACES_PATH`
+in `src/config.py` to the downloaded file.
+
+```bash
+curl -fL -o /path/to/ne_10m_populated_places_simple.zip \
+    https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_populated_places_simple.zip
+```
 
 ```bash
 uv run python -m preprocessing.stratify_plants
@@ -208,7 +212,7 @@ Use `--output-dir` to choose a new location.
 ```bash
 uv run python -m modeling.train \
     --device cuda \
-    --completed-raster-dir /tmp/filled-rasters \
+    --completed-raster-dir /tmp/no2-training/filled-rasters \
     --head-dim 48 --seed 42
 ```
 
@@ -220,7 +224,7 @@ validation, and test splits after checkpoint selection by validation macro F1.
 
 | Argument / config | Default / use |
 |---|---|
-| `--completed-raster-dir` | Directory under `/tmp` for temporary interpolated rasters |
+| `--completed-raster-dir` | Required; temporary interpolated rasters below `/tmp`. Allow enough local disk space |
 | `--device` | `auto`; accepts `auto`, `cpu`, `cuda` |
 | `--batch-size` | `128`; reduce for GPU memory limits |
 | `--workers` | `min(4, NUM_CORES)`; data-loader workers |
@@ -259,7 +263,7 @@ Inspect `run_config.json` for the parameters used, `results.json` for metrics,
 ```bash
 uv run python -m modeling.optimize \
     --device cuda \
-    --completed-raster-dir /tmp/filled-rasters \
+    --completed-raster-dir /tmp/no2-hpo/filled-rasters \
     --trials 24 --batch-size 128 --epochs 100 --workers 4 --seed 42
 ```
 
@@ -268,7 +272,7 @@ uv run python -m modeling.optimize \
 | `--trials` | `24`; trials attempted in this invocation, including when resuming |
 | `--study-name` | `classification-hpo`; retain the name when resuming |
 | `--study-dir` | New timestamped directory under `RUNS_DIR`; supply an existing directory to resume |
-| `--completed-raster-dir` | Directory under `/tmp` for temporary interpolated rasters |
+| `--completed-raster-dir` | Required; temporary completed rasters below `/tmp` |
 | `--device`, `--batch-size`, `--epochs`, `--workers`, `--prefetch-factor`, `--seed` | Same defaults as training |
 
 Resume with 12 additional trials:
@@ -276,7 +280,7 @@ Resume with 12 additional trials:
 ```bash
 uv run python -m modeling.optimize \
     --device cuda \
-    --completed-raster-dir /tmp/filled-rasters \
+    --completed-raster-dir /tmp/no2-hpo/filled-rasters \
     --study-dir /path/to/existing/study \
     --study-name classification-hpo --trials 12
 ```
@@ -302,10 +306,10 @@ training defaults. The study directory also contains `trials.csv`, `study.db`,
 ```bash
 uv run python -m modeling.ablation \
     --device cuda \
-    --completed-raster-dir /tmp/filled-rasters
+    --completed-raster-dir /tmp/no2-ablation/filled-rasters
 ```
 
-- `--completed-raster-dir` is the directory for temporary interpolated rasters.
+- `--completed-raster-dir` is required; use a directory below `/tmp`.
 - `--device` defaults to `cuda`; use `cpu` for CPU execution.
 - Edit `ABLATIONS` in [`ablation.py`](../../src/delta-model/modeling/ablation.py)
   to change experiments. The runner executes the baseline and all listed input
@@ -319,26 +323,27 @@ uv run python -m modeling.ablation \
 
 From the repository root, run the relevant entry point in
 [`scripts/visuals/preprint/`](../../scripts/visuals/preprint/) or
-[`scripts/visuals/jgr/`](../../scripts/visuals/jgr/). For plots that read saved
-results, pass the run directory with `--run-dir`.
+[`scripts/visuals/jgr/`](../../scripts/visuals/jgr/). The command below
+generates the preprint's overall performance plots.
 
 ```bash
-uv run python scripts/visuals/jgr/plot_stratified_performance.py --run-dir /path/to/run
+uv run python scripts/visuals/preprint/plot_classification_performance.py
 ```
 
-Figures are saved to `VIS_DIR/preprint/` or `VIS_DIR/jgr/`.
+The plotting scripts save PDFs and PNGs to `VIS_DIR/preprint/` or
+`VIS_DIR/jgr/` by default. The same figure can have a different layout in
+each directory. For plots that read saved model outputs, pass `--run-dir /path/to/run`.
 
 The repository includes the [preprint PDF](../paper/preprint-paper.pdf),
 [preprint figures](../paper/visuals/preprint/), [JGR figures](../paper/visuals/jgr/),
 and the [README images](../readme/). Copy selected outputs there when updating
 these published files.
 
-## Slurm on Savio
-
-The Savio scripts in [`scripts/slurm/`](../../scripts/slurm/) use the checkout's
-`.venv`. Replace `<ACCOUNT>` and `<EMAIL>` in the job scripts, create `logs/`,
-and submit jobs from the repository root. To receive result attachments through
-Savio mail, set `recipient` in the corresponding script.
+## Cluster launchers
 
 [`scripts/launch_dataset_generation.sh`](../../scripts/launch_dataset_generation.sh)
-submits the worker array and finalizer for sharded dataset generation.
+submits the worker array and finalizer for sharded dataset generation. The
+Slurm wrappers are in [`scripts/slurm/`](../../scripts/slurm/). Before using
+the launchers, replace `<ACCOUNT>`, `<EMAIL>`, and the `/path/to/...` placeholders
+in the scripts. Create the log directory before submitting jobs. Some wrappers
+also use SSH and `mailx` for result emails; adapt those settings for your environment.

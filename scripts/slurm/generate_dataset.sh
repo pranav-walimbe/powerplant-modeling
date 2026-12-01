@@ -9,14 +9,15 @@
 #SBATCH --time=12:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=logs/%x-%A_%a.log
-#SBATCH --error=logs/%x-%A_%a.err
+#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%A_%a.log
+#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%A_%a.err
 
 set -euo pipefail
 
+cd "/path/to/powerplant-modeling"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-export PYTHONPATH="${PWD}/src:${PWD}/src/delta-model"
+export PYTHONPATH="/path/to/powerplant-modeling/src:/path/to/powerplant-modeling/src/delta-model"
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
@@ -28,8 +29,8 @@ export SRUN_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK}"
 
 srun python -u -m preprocessing.generate_dataset "$@"
 
-recipient=""  # Optional address for diagnostic attachments.
-if [[ "${DATASET_GENERATION_STAGE:-generate}" == "finalize" && -n "${recipient}" ]]; then
+if [[ "${DATASET_GENERATION_STAGE:-generate}" == "finalize" ]]; then
+    recipient="<EMAIL>"
     mail_host="${SLURM_SUBMIT_HOST:-ln002.brc}"
     mail_log="/var/log/maillog"
     result_job_id="${SLURM_ARRAY_JOB_ID:-${SLURM_JOB_ID}}"

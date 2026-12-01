@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+repo_dir="/path/to/powerplant-modeling"
 shard_size=16000
 batch_size=""
 afterok_job_id=""

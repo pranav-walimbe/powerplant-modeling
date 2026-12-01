@@ -14,7 +14,7 @@ OUTPUT_STEM = Path(VIS_DIR) / "preprint" / "solar-hour-sample-composition"
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-dir", type=Path, required=True, help="Path to the run directory.")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-dir", type=Path, required=True)
     args = parser.parse_args()
     generate(OUTPUT_STEM, run_dir=args.run_dir)

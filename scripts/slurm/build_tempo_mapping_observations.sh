@@ -10,14 +10,15 @@
 #SBATCH --array=0-31%14
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=logs/%x-%A_%a.log
-#SBATCH --error=logs/%x-%A_%a.err
+#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%A_%a.log
+#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%A_%a.err
 
 set -euo pipefail
 
+cd "/path/to/powerplant-modeling"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-export PYTHONPATH="${PWD}/src:${PWD}/src/delta-model"
+export PYTHONPATH="/path/to/powerplant-modeling/src:/path/to/powerplant-modeling/src/delta-model"
 
 # Slurm 22.05 and later stopped propagating --cpus-per-task into srun
 export SRUN_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK}"

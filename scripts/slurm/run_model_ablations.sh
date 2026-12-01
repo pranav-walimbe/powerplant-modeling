@@ -10,20 +10,21 @@
 #SBATCH --time=08:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=logs/%x-%j.log
-#SBATCH --error=logs/%x-%j.err
+#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%j.log
+#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%j.err
 
 set -euo pipefail
 
+cd "/path/to/powerplant-modeling"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-export PYTHONPATH="${PWD}/src:${PWD}/src/delta-model"
+export PYTHONPATH="/path/to/powerplant-modeling/src:/path/to/powerplant-modeling/src/delta-model"
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 
-shared_dataframe_dir=$(python -c 'from config import DATASET_DF; print(DATASET_DF)')
+shared_dataset_dir="/path/to/modeling-dataset"
 node_work_dir="/tmp/no2-model-ablation-${SLURM_JOB_ID:?SLURM_JOB_ID is not set}"
 node_dataframe_dir="${node_work_dir}/dataframes"
 mkdir -p "${node_work_dir}"
@@ -32,7 +33,7 @@ staging_succeeded=false
 for attempt in 1 2 3; do
     staging_dir="${node_work_dir}/dataframes-stage-${attempt}"
     echo "Dataset staging attempt ${attempt}/3 on ${HOSTNAME}"
-    if cp -a "${shared_dataframe_dir}" "${staging_dir}"; then
+    if cp -a "${shared_dataset_dir}/dataframes" "${staging_dir}"; then
         mv "${staging_dir}" "${node_dataframe_dir}"
         staging_succeeded=true
         break
@@ -46,10 +47,10 @@ fi
 export NO2_DATASET_DF="${node_dataframe_dir}"
 df -h "${node_work_dir}"
 
-mkdir -p "${HOME}/.cache"
-ablation_output=$(mktemp "${HOME}/.cache/ablate-no2-${SLURM_JOB_ID}.XXXXXX.log")
+mkdir -p "/path/to/cache"
+ablation_output=$(mktemp "/path/to/cache/ablate-no2-${SLURM_JOB_ID}.XXXXXX.log")
 trap 'rm -f -- "${ablation_output}"' EXIT
-recipient=""  # Optional address for result attachments.
+recipient="<EMAIL>"
 mail_host="${SLURM_SUBMIT_HOST:-ln002.brc}"
 mail_log="/var/log/maillog"
 
@@ -66,10 +67,6 @@ summary_path="${run_dir}/ablation_summary.txt"
 if [[ ! -s "${summary_path}" ]]; then
     echo "Ablation summary is missing or empty: ${summary_path}" >&2
     exit 1
-fi
-
-if [[ -z "${recipient}" ]]; then
-    exit 0
 fi
 
 echo "Emailing ablation summary to ${recipient} via ${mail_host}"

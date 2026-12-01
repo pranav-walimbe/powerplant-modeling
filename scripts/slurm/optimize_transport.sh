@@ -9,20 +9,22 @@
 #SBATCH --time=02:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=logs/%x-%j.log
-#SBATCH --error=logs/%x-%j.err
+#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%j.log
+#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%j.err
 
 set -euo pipefail
 
+repo_root="/path/to/powerplant-modeling"
+cd "${repo_root}"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-export PYTHONPATH="${PWD}/src:${PWD}/src/delta-model"
+export PYTHONPATH="${repo_root}/src:${repo_root}/src/delta-model"
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
 export OPENBLAS_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
 export MKL_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
 export NUMEXPR_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
 export MPLBACKEND=Agg
-export MPLCONFIGDIR="${HOME}/.cache/matplotlib"
+export MPLCONFIGDIR="/path/to/cache/matplotlib"
 mkdir -p "${MPLCONFIGDIR}"
 export SRUN_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK}"
 
