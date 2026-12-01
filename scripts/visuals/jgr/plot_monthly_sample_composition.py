@@ -15,6 +15,6 @@ OUTPUT_STEM = Path(VIS_DIR) / "jgr" / "monthly-sample-composition"
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-dir", type=Path, required=True, help="Directory containing the run files for this plot.")
-    arguments = parser.parse_args()
-    generate(OUTPUT_STEM, run_dir=arguments.run_dir)
+    parser.add_argument("--run-dir", type=Path, required=True, help="Path to the run directory.")
+    args = parser.parse_args()
+    generate(OUTPUT_STEM, run_dir=args.run_dir)

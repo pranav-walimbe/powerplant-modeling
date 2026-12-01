@@ -1,6 +1,5 @@
 """Generate the preprint version of paper Figure 1."""
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -44,7 +43,4 @@ LAYOUT = RegriddingLayout(
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--granule", type=Path, help="Path to the source TEMPO NetCDF file.")
-    args = parser.parse_args()
-    generate(OUTPUT_STEM, LAYOUT, granule=args.granule)
+    generate(OUTPUT_STEM, LAYOUT)

@@ -108,6 +108,8 @@ def _resolve_study_dir(requested: str | None) -> Path:
 def _prepare_search(args: argparse.Namespace, study_dir: Path, device: torch.device) -> _PreparedSearch:
     # Materialize shared train and validation inputs once for all trials
     completed_root = Path(args.completed_raster_dir).resolve()
+    if Path("/tmp") not in completed_root.parents:
+        raise ValueError("Completed raster directory must be under job-local /tmp")
     stats = compute_stats("train")
     save_stats(stats, study_dir / "normalization_stats.json")
 

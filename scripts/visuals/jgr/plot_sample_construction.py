@@ -16,11 +16,11 @@ POUNDS_TO_KILOGRAMS = 0.45359237
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-dir", type=Path, required=True, help="Directory containing the run files for this plot.")
-    arguments = parser.parse_args()
+    parser.add_argument("--run-dir", type=Path, required=True, help="Path to the run directory.")
+    args = parser.parse_args()
     generate(
         OUTPUT_STEM,
-        run_dir=arguments.run_dir,
+        run_dir=args.run_dir,
         figure_size=(6.5, 2.10),
         nox_delta_scale=POUNDS_TO_KILOGRAMS,
         nox_delta_units="kg/h",

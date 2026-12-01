@@ -1,16 +1,28 @@
 #!/bin/bash
 #SBATCH --job-name=tempo_l2_v04
+#SBATCH --account=<ACCOUNT>
+#SBATCH --partition=savio4_htc
+#SBATCH --qos=savio_normal
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --time=72:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=<EMAIL>
+#SBATCH --output=logs/%x-%j.log
+#SBATCH --error=logs/%x-%j.err
 
 set -euo pipefail
 
-source "${NO2_REPOSITORY_DIR:-${PWD}}/scripts/slurm/job_env.sh"
+module load python/3.11.6-gcc-11.4.0
+source .venv/bin/activate
+export PYTHONPATH="${PWD}/src:${PWD}/src/delta-model"
 
-"${no2_python}" -c 'from config import TEMPO_LEVEL, TEMPO_VERSION
+python -c 'from config import TEMPO_LEVEL, TEMPO_VERSION
 if (TEMPO_LEVEL, TEMPO_VERSION) != ("L2", "V04"):
     raise SystemExit(f"Expected L2 V04, found {TEMPO_LEVEL} {TEMPO_VERSION}")'
 
-srun "${no2_python}" -u src/data-scraping/scrape_tempo.py
+# Slurm 22.05 and later stopped propagating --cpus-per-task into srun
+export SRUN_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK}"
+
+srun python -u src/data-scraping/scrape_tempo.py

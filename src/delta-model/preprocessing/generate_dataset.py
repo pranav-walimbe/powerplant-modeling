@@ -449,8 +449,7 @@ def _process_shard_batch(
         weather_cache_dir,
         shard_dir,
     )
-    scratch_dir = os.getenv("NO2_JOB_TMP_DIR") or os.getenv("SLURM_TMPDIR")
-    with tempfile.TemporaryDirectory(prefix=f"delta-dataset-{task.task_id}-", dir=scratch_dir) as temporary:
+    with tempfile.TemporaryDirectory(prefix=f"delta-dataset-{task.task_id}-", dir="/tmp") as temporary:
         batch_dir = Path(temporary)
         local = _localize_batch(scans, weather, batch_dir)
         with BackgroundFileWriter() as writer:
@@ -882,6 +881,7 @@ def _launch_sharded_run(args: argparse.Namespace, split_paths: dict[str, str], s
         raise ValueError("Launch sharded dataset generation from a login node")
     if not DATASET_BATCH_SCRIPT.is_file():
         raise FileNotFoundError(f"Dataset batch script is missing: {DATASET_BATCH_SCRIPT}")
+    (REPOSITORY_ROOT / "logs").mkdir(parents=True, exist_ok=True)
     _refuse_active_dataset_jobs()
 
     _reset_generated_outputs()

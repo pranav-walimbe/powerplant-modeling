@@ -5,6 +5,7 @@
 
 set -euo pipefail
 
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 shard_size=16000
 batch_size=""
 afterok_job_id=""
@@ -74,13 +75,12 @@ if [[ -z "${batch_size}" ]]; then
     exit 2
 fi
 
-repo_dir="${NO2_REPOSITORY_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)}"
-export NO2_REPOSITORY_DIR="${repo_dir}"
-source "${repo_dir}/scripts/slurm/job_env.sh"
+cd "${repo_dir}"
+export PYTHONPATH="${repo_dir}/src:${repo_dir}/src/delta-model"
 
 echo "Launching dataset generation with shard size ${shard_size} and batch size ${batch_size}"
 launcher_args=(--shard-size "${shard_size}" --batch-size "${batch_size}")
 if [[ -n "${afterok_job_id}" ]]; then
     launcher_args+=(--afterok-job-id "${afterok_job_id}")
 fi
-exec "${no2_python}" -u -m preprocessing.generate_dataset "${launcher_args[@]}" "$@"
+exec .venv/bin/python -u -m preprocessing.generate_dataset "${launcher_args[@]}" "$@"
