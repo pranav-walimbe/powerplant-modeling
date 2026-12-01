@@ -10,25 +10,25 @@
 #SBATCH --time=02:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%j.log
-#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%j.err
+#SBATCH --output=<REPO_DIR>/logs/%x-%j.log
+#SBATCH --error=<REPO_DIR>/logs/%x-%j.err
 
 set -euo pipefail
 
-cd "/path/to/powerplant-modeling"
+cd "<REPO_DIR>"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-experiment_source_root="${EXPERIMENT_SOURCE_ROOT:-/path/to/powerplant-modeling}"
+experiment_source_root="${EXPERIMENT_SOURCE_ROOT:-<REPO_DIR>}"
 export PYTHONPATH="${experiment_source_root}/src:${experiment_source_root}/src/delta-model"
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
 export MPLBACKEND=Agg
-export MPLCONFIGDIR="/path/to/cache/matplotlib"
+export MPLCONFIGDIR="<CACHE_DIR>/matplotlib"
 mkdir -p "${MPLCONFIGDIR}"
 
-shared_dataset_dir="/path/to/modeling-dataset"
+shared_dataset_dir="<DATASET_DIR>"
 node_work_dir="/tmp/no2-model-training-${SLURM_JOB_ID:?SLURM_JOB_ID is not set}"
 mkdir -p "${node_work_dir}"
 if [[ ! -w "${node_work_dir}" ]]; then
@@ -41,8 +41,8 @@ cp -a "${shared_dataset_dir}/dataframes" "${node_dataframe_dir}"
 export NO2_DATASET_DF="${node_dataframe_dir}"
 df -h "${node_work_dir}"
 
-mkdir -p "/path/to/cache"
-training_output=$(mktemp "/path/to/cache/train-no2-${SLURM_JOB_ID}.XXXXXX.log")
+mkdir -p "<CACHE_DIR>"
+training_output=$(mktemp "<CACHE_DIR>/train-no2-${SLURM_JOB_ID}.XXXXXX.log")
 trap 'rm -f -- "${training_output}"' EXIT
 recipient="<EMAIL>"
 

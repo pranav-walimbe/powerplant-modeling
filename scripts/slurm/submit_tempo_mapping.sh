@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-cd "/path/to/powerplant-modeling"
+cd "<REPO_DIR>"
 mkdir -p logs
 
 index_job_id="$(sbatch --parsable scripts/slurm/build_tempo_mapping_index.sh "$@")"

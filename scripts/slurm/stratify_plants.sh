@@ -9,13 +9,13 @@
 #SBATCH --time=00:30:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%j.log
-#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%j.err
+#SBATCH --output=<REPO_DIR>/logs/%x-%j.log
+#SBATCH --error=<REPO_DIR>/logs/%x-%j.err
 
 set -euo pipefail
 
-repo_dir="${NO2_REPOSITORY_DIR:-/path/to/powerplant-modeling}"
-strat_dir="/path/to/split-records"
+repo_dir="<REPO_DIR>"
+strat_dir="<STRAT_BASE_DIR>"
 recipient="<EMAIL>"
 mail_host="${SLURM_SUBMIT_HOST:-ln002.brc}"
 mail_log="/var/log/maillog"

@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-repo_dir="/path/to/powerplant-modeling"
+repo_dir="<REPO_DIR>"
 shard_size=16000
 batch_size=""
 afterok_job_id=""

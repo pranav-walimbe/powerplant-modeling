@@ -9,15 +9,15 @@
 #SBATCH --time=72:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=<EMAIL>
-#SBATCH --output=/path/to/powerplant-modeling/logs/%x-%j.log
-#SBATCH --error=/path/to/powerplant-modeling/logs/%x-%j.err
+#SBATCH --output=<REPO_DIR>/logs/%x-%j.log
+#SBATCH --error=<REPO_DIR>/logs/%x-%j.err
 
 set -euo pipefail
 
-cd "/path/to/powerplant-modeling"
+cd "<REPO_DIR>"
 module load python/3.11.6-gcc-11.4.0
 source .venv/bin/activate
-export PYTHONPATH="/path/to/powerplant-modeling/src:/path/to/powerplant-modeling/src/delta-model"
+export PYTHONPATH="<REPO_DIR>/src:<REPO_DIR>/src/delta-model"
 
 python -c 'from config import TEMPO_LEVEL, TEMPO_VERSION
 if (TEMPO_LEVEL, TEMPO_VERSION) != ("L2", "V04"):

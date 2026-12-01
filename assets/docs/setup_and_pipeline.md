@@ -343,7 +343,7 @@ these published files.
 
 [`scripts/launch_dataset_generation.sh`](../../scripts/launch_dataset_generation.sh)
 submits the worker array and finalizer for sharded dataset generation. The
-Slurm wrappers are in [`scripts/slurm/`](../../scripts/slurm/). Before using
-the launchers, replace `<ACCOUNT>`, `<EMAIL>`, and the `/path/to/...` placeholders
-in the scripts. Create the log directory before submitting jobs. Some wrappers
-also use SSH and `mailx` for result emails; adapt those settings for your environment.
+Savio wrappers are in [`scripts/slurm/`](../../scripts/slurm/). Fill in
+`<ACCOUNT>`, `<EMAIL>`, and the named path placeholders in the scripts. Use the
+same data paths as in `src/config.py` and create `<REPO_DIR>/logs/` before
+submitting jobs.
